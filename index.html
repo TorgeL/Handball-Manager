@@ -221,6 +221,11 @@ td.kvr{white-space:normal;overflow-wrap:anywhere;text-align:left;vertical-align:
 .vs button.link,.rephead button.link,.rephead .n,.vs>div{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;word-break:normal;hyphens:auto;-webkit-hyphens:auto;line-height:1.15;text-align:inherit}
 .rephead .n button.link{text-align:inherit}
 tr.me2{background:#4aa3ff22}
+/* Dialoge: der äußere Rahmen scrollt, der Inhalt wird nie oben/unten abgeschnitten */
+.modal{display:flex!important;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;align-items:flex-start;justify-content:center;padding:max(12px,env(safe-area-inset-top,0px)) 12px max(24px,env(safe-area-inset-bottom,0px))}
+.modal>div,.modal>div.wide{max-height:none!important;overflow-y:visible!important;margin:auto;flex:0 1 auto}
+
+.spin{width:34px;height:34px;margin:0 auto;border:4px solid var(--line);border-top-color:var(--harz);border-radius:50%;animation:spn .8s linear infinite}@keyframes spn{to{transform:rotate(360deg)}}
 </style>
 <div id="app"><p>Lade …</p></div>
 <div id="modal"></div>
@@ -3433,7 +3438,7 @@ const noteCls=n=>n<=2.2?'good':n>=4?'bad':'';
 function face(p,size){const cc=p.t>=0&&G&&T(p.t)?T(p.t).c:'#5a6b86';return faceSvg({...p,cc},size||44)}
 const chip=(t,k)=>`<span class="chip ${TRAITS[k][3]?'neg':''}" title="${esc(TRAITS[k][1])}">${esc(TRAITS[k][0])}</span>`;
 let toastT;function toast(m){if(!m)return;const e=$('#toast');e.textContent=m;e.hidden=false;e.onclick=()=>{e.hidden=true;clearTimeout(toastT)};clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,m.includes('Fehlercode')?9000:3600)}
-function modal(html,wide,keep){const d0=$('#modal .modal>div'),st0=keep&&d0?d0.scrollTop:0;modalOn=!!html;$('#modal').innerHTML=html?`<div class="modal"><div role="dialog" aria-modal="true" class="${wide?'wide':''}">${html}</div></div>`:'';if(html){const d=$('#modal .modal>div');if(d)d.scrollTop=st0}}
+function modal(html,wide,keep){const d0=$('#modal .modal'),st0=keep&&d0?d0.scrollTop:0;modalOn=!!html;$('#modal').innerHTML=html?`<div class="modal"><div role="dialog" aria-modal="true" class="${wide?'wide':''}">${html}</div></div>`:'';if(html){const d=$('#modal .modal');if(d)d.scrollTop=st0}}
 function ask(text,cb){confirmCb=cb;modal(`<p>${esc(text)}</p><div class="row"><button class="pri" data-a="yes">Ja</button><button data-a="close">Abbrechen</button></div>`)}
 const stars5=v=>`<span class="stars" title="Talent">${starStr(v)||'½'}</span>`;
 
@@ -4687,7 +4692,7 @@ document.addEventListener('click',e=>{
 function handle(a,v,n,b){
  switch(a){
   /* ---- Menü, Slots ---- */
-  case 'new':newGame(n,b.dataset.f);initMgr(pickMode==='career'||pickMode==='intl'?'career':'fav');G.slot=pickSlot;pickSlot=null;pickMode=null;pickCo=null;pickLgS=null;careerOffers=null;view='buero';snooze=false;wz={step:0};spSel={};intakeSel=new Set();save();render();window.scrollTo(0,0);break;
+  case 'new':{const fk=b.dataset.f;modal('<div style="text-align:center;padding:18px 10px"><h2>Karriere wird gestartet.</h2><p style="font-size:18px;margin-bottom:12px">Mach dich bereit!</p><div class="spin"></div></div>');const t0=Date.now();requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{newGame(n,fk);initMgr(pickMode==='career'||pickMode==='intl'?'career':'fav');G.slot=pickSlot;pickSlot=null;pickMode=null;pickCo=null;pickLgS=null;careerOffers=null;view='buero';snooze=false;wz={step:0};spSel={};intakeSel=new Set();save();render();window.scrollTo(0,0);;modal('');window.scrollTo(0,0)},80)));break}
   case 'pmode':pickMode=b.dataset.id;pickCo=null;pickLgS=null;careerOffers=null;render();window.scrollTo(0,0);break;
   case 'mup':{const e=mgrUpgrade(b.dataset.id);toast(e||'Fähigkeit ausgebaut.');save();keepScroll(render);break}
   case 'mrej':{G.mjobs.list=G.mjobs.list.filter(i=>i!==n);save();keepScroll(render);break}
@@ -4721,8 +4726,8 @@ function handle(a,v,n,b){
   case 'more':moreOpen=!moreOpen;render();break;
   case 'close':modal('');if(G&&!M)showTodo();break;
   case 'yes':modal('');confirmCb&&confirmCb();break;
-  case 'rsort':{if(RSORT.k===v+''||RSORT.k===b.dataset.id){RSORT.d*=-1}else{RSORT.k=b.dataset.id;RSORT.d=['n','num','note'].includes(b.dataset.id)?1:-1}if(modalOn&&G.lastRep){const d=$('#modal .modal>div'),y=d?d.scrollTop:0;modal(reportHtml(),true);const d2=$('#modal .modal>div');if(d2)d2.scrollTop=y}break}
-  case 'sub':sub[b.dataset.k]=v;if(b.dataset.k==='rep'&&modalOn&&G.lastRep){const d=$('#modal .modal>div'),y=d?d.scrollTop:0;modal(reportHtml(),true);const d2=$('#modal .modal>div');if(d2)d2.scrollTop=y}else keepScroll(render);break;
+  case 'rsort':{if(RSORT.k===v+''||RSORT.k===b.dataset.id){RSORT.d*=-1}else{RSORT.k=b.dataset.id;RSORT.d=['n','num','note'].includes(b.dataset.id)?1:-1}if(modalOn&&G.lastRep){const d=$('#modal .modal'),y=d?d.scrollTop:0;modal(reportHtml(),true);const d2=$('#modal .modal');if(d2)d2.scrollTop=y}break}
+  case 'sub':sub[b.dataset.k]=v;if(b.dataset.k==='rep'&&modalOn&&G.lastRep){const d=$('#modal .modal'),y=d?d.scrollTop:0;modal(reportHtml(),true);const d2=$('#modal .modal');if(d2)d2.scrollTop=y}else keepScroll(render);break;
   /* ---- Aufgaben und Pop-ups ---- */
   case 'ntcamp':{ntCampSet(v);G.todo=G.todo.filter(t=>t.type!=='ntcamp');modal('');save();render();window.scrollTo(0,0);break}
   case 'ntcampopen':openTodo('ntcamp');break;
